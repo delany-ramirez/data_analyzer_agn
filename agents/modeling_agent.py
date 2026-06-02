@@ -101,7 +101,6 @@ class ModelingAgent(BaseAgent):
             # Acceptance check
             acceptance = check_acceptance(best["metrics"], task)
 
-            # Claude model selection justification
             justification = self._justify(results, best["model_name"], task, acceptance)
 
             report = {
@@ -113,7 +112,7 @@ class ModelingAgent(BaseAgent):
                     {"model_name": r["model_name"], "metrics": r["metrics"]}
                     for r in results
                 ],
-                "claude_justification": justification,
+                "llm_justification": justification,
             }
             self.save_json(report, "modeling_report.json")
             self._finish()
@@ -158,4 +157,4 @@ Return JSON with:
 - risk_assessment: any concerns about overfitting, instability, etc.
 - suggested_improvements: top 3 next steps to improve performance
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM)
+        return self.call_llm_json(prompt, system=self.SYSTEM)

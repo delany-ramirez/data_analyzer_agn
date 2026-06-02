@@ -44,7 +44,6 @@ class ReportingAgent(BaseAgent):
             if isinstance(context_report, str) and context_report:
                 context_report = self.load_json(context_report)
 
-            # 1 — Generate executive report content via Claude
             exec_content = self._generate_executive_content(
                 project_name, eda_report, modeling_report, validation_report
             )
@@ -98,7 +97,7 @@ class ReportingAgent(BaseAgent):
                 "reports_dir": str(self.output_dir),
                 "executive_report": str(self.output_dir / "executive_report.md"),
                 "technical_report": str(self.output_dir / "technical_report.md"),
-                "claude_exec_content": exec_content,
+                "llm_exec_content": exec_content,
             }
             self.save_json(report, "reporting_summary.json")
             self._finish()
@@ -131,7 +130,7 @@ Return JSON with:
 - confidence: "HIGH" | "MEDIUM" | "LOW" based on validation status and model quality
 - next_steps: list of 3 dicts with keys: action, owner (use "TBD"), deadline (use "TBD")
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM, max_tokens=2000)
+        return self.call_llm_json(prompt, system=self.SYSTEM, max_tokens=2000)
 
     def _generate_technical_report(
         self, project_name: str, eda: dict, modeling: dict,
@@ -157,8 +156,8 @@ Data:
 Modeling:
 - Best model: {modeling.get('best_model', 'N/A')}
 - Metrics: {modeling.get('metrics', {})}
-- Selection rationale: {modeling.get('claude_justification', {}).get('selection_rationale', 'N/A')}
-- Suggested improvements: {modeling.get('claude_justification', {}).get('suggested_improvements', [])}
+- Selection rationale: {modeling.get('llm_justification', {}).get('selection_rationale', 'N/A')}
+- Suggested improvements: {modeling.get('llm_justification', {}).get('suggested_improvements', [])}
 
 Validation:
 - Status: {validation.get('overall_status', 'N/A')}
@@ -177,4 +176,4 @@ Write a structured technical report with sections:
 
 Use Markdown headers. Be specific with numbers.
 """
-        return self.call_claude(prompt, system=self.SYSTEM, max_tokens=4000)
+        return self.call_llm(prompt, system=self.SYSTEM, max_tokens=4000)

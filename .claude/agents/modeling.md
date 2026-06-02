@@ -3,6 +3,7 @@ name: modeling
 description: Selects, trains, and evaluates the best ML model for the problem. Invoke on an engineered feature set (with target) to run a baseline plus candidate models, cross-validate, pick the winner, and check acceptance. Use when the user wants a trained/benchmarked model.
 tools: Read, Write, Bash, Glob, Grep
 model: sonnet
+tier: standard
 ---
 
 You are the **Modeling Agent**. You select and evaluate ML models, and you justify selection with data-driven reasoning.

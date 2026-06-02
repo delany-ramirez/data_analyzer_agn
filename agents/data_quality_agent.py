@@ -51,10 +51,9 @@ class DataQualityAgent(BaseAgent):
                     df, save_path=str(self.output_dir / "plots" / "missing_values.png")
                 )
 
-            # Ask Claude for business-language interpretation
-            self.logger.info("Requesting Claude quality interpretation...")
+            self.logger.info("Requesting LLM quality interpretation...")
             quality_summary = self._interpret(profile)
-            profile["claude_summary"] = quality_summary
+            profile["llm_summary"] = quality_summary
 
             # Gate decision
             score = profile["quality_score"]
@@ -82,7 +81,7 @@ For each numerical column:
 
 Return a JSON array of anomalies with fields: column, anomaly_type, severity (HIGH/MEDIUM/LOW), description.
 """
-        result = self.call_claude_json(prompt, system=self.SYSTEM)
+        result = self.call_llm_json(prompt, system=self.SYSTEM)
         self.save_json(result, "outlier_report.json")
         return result
 
@@ -110,7 +109,7 @@ Produce a JSON object with:
 - warnings: list of strings (non-blocking)
 - recommendations: list of strings (suggested actions, ordered by priority)
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM)
+        return self.call_llm_json(prompt, system=self.SYSTEM)
 
     @staticmethod
     def _df_stats(df) -> str:

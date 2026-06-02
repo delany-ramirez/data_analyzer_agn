@@ -93,8 +93,7 @@ class FeatureEngineeringAgent(BaseAgent):
             selected = select_features(X, y, task=task, top_k=top_k_features)
             X_final = X[selected]
 
-            # Claude review
-            self.logger.info("Requesting Claude feature engineering review...")
+            self.logger.info("Requesting LLM feature engineering review...")
             review = self._review(X_final.columns.tolist(), transformations, context_report)
 
             # Save
@@ -111,7 +110,7 @@ class FeatureEngineeringAgent(BaseAgent):
                 "selected_features": selected,
                 "transformations": transformations,
                 "dropped_high_corr": dropped_corr,
-                "claude_review": review,
+                "llm_review": review,
             }
             self.save_json(report, "feature_engineering_report.json")
             self._finish()
@@ -146,4 +145,4 @@ Return JSON with:
 - interaction_suggestions: list of "col_a × col_b" suggestions
 - overall_assessment: one-sentence verdict
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM)
+        return self.call_llm_json(prompt, system=self.SYSTEM)

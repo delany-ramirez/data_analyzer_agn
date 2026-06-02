@@ -123,7 +123,7 @@ class OrchestratorAgent(BaseAgent):
             try:
                 import pandas as pd
                 df_cols = pd.read_csv(file_path, nrows=1).columns.tolist()
-                agent = ResearchContextAgent(output_dir=output_dir)
+                agent = ResearchContextAgent(llm_client=self.client, output_dir=output_dir)
                 context_report = agent.run(
                     domain=domain, problem_type=problem_type,
                     description=description, columns=df_cols,
@@ -142,7 +142,7 @@ class OrchestratorAgent(BaseAgent):
         # ── Step 1: Data Quality ──────────────────────────────────────
         s = log_step("data_quality")
         try:
-            qa_agent = DataQualityAgent(output_dir=output_dir)
+            qa_agent = DataQualityAgent(llm_client=self.client, output_dir=output_dir)
             quality_report = qa_agent.run(
                 file_path=file_path, target_col=target_col, output_dir=output_dir
             )
@@ -162,7 +162,7 @@ class OrchestratorAgent(BaseAgent):
         cleaned_file = str(Path(output_dir) / "cleaned_data.parquet")
         s = log_step("data_cleaning")
         try:
-            clean_agent = DataCleaningAgent(output_dir=output_dir)
+            clean_agent = DataCleaningAgent(llm_client=self.client, output_dir=output_dir)
             cleaning_report = clean_agent.run(
                 file_path=file_path,
                 quality_report=quality_report,
@@ -177,7 +177,7 @@ class OrchestratorAgent(BaseAgent):
         # ── Step 3: EDA ───────────────────────────────────────────────
         s = log_step("eda")
         try:
-            eda_agent = EDAAgent(output_dir=output_dir)
+            eda_agent = EDAAgent(llm_client=self.client, output_dir=output_dir)
             eda_report = eda_agent.run(
                 file_path=cleaned_file,
                 target_col=target_col,
@@ -200,7 +200,7 @@ class OrchestratorAgent(BaseAgent):
             # Feature Engineering
             s = log_step(f"feature_engineering_iter{iteration}")
             try:
-                fe_agent = FeatureEngineeringAgent(output_dir=output_dir)
+                fe_agent = FeatureEngineeringAgent(llm_client=self.client, output_dir=output_dir)
                 fe_report = fe_agent.run(
                     file_path=cleaned_file,
                     target_col=target_col,
@@ -218,7 +218,7 @@ class OrchestratorAgent(BaseAgent):
             # Modeling
             s = log_step(f"modeling_iter{iteration}")
             try:
-                model_agent = ModelingAgent(output_dir=output_dir)
+                model_agent = ModelingAgent(llm_client=self.client, output_dir=output_dir)
                 modeling_report = model_agent.run(
                     file_path=feature_file,
                     target_col=target_col,
@@ -252,7 +252,7 @@ class OrchestratorAgent(BaseAgent):
         # ── Step 5: Validation ────────────────────────────────────────
         s = log_step("validation")
         try:
-            val_agent = ValidationAgent(output_dir=output_dir)
+            val_agent = ValidationAgent(llm_client=self.client, output_dir=output_dir)
             validation_report = val_agent.run(
                 cleaned_file=cleaned_file,
                 modeling_report=modeling_report,
@@ -274,7 +274,7 @@ class OrchestratorAgent(BaseAgent):
         # ── Step 6: Reporting ─────────────────────────────────────────
         s = log_step("reporting")
         try:
-            rep_agent = ReportingAgent(output_dir=output_dir)
+            rep_agent = ReportingAgent(llm_client=self.client, output_dir=output_dir)
             reporting_report = rep_agent.run(
                 project_name=project_name,
                 eda_report=eda_report,
@@ -293,7 +293,7 @@ class OrchestratorAgent(BaseAgent):
         if not skip_research and context_report:
             s = log_step("research_post_analysis")
             try:
-                ra = ResearchContextAgent(output_dir=output_dir)
+                ra = ResearchContextAgent(llm_client=self.client, output_dir=output_dir)
                 post = ra.run_post_analysis(
                     our_metrics=modeling_report.get("metrics", {}),
                     context_report=context_report,

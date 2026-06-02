@@ -88,7 +88,6 @@ class ValidationAgent(BaseAgent):
         overall_pass = all(t.get("passed", False) for t in tests)
         status = "APPROVED" if overall_pass else "BLOCKED"
 
-        # Ask Claude for validation summary
         validation_summary = self._summarise(tests, status, project_name)
 
         report = {
@@ -96,7 +95,7 @@ class ValidationAgent(BaseAgent):
             "overall_status": status,
             "all_passed": overall_pass,
             "tests": tests,
-            "claude_summary": validation_summary,
+            "llm_summary": validation_summary,
         }
         self.save_json(report, "validation_report.json")
         self.logger.info(f"Validation: {status}")
@@ -165,4 +164,4 @@ Return JSON with:
 - passing_highlights: list of tests that passed with strongest evidence
 - action_required: what must be fixed before deployment (empty list if all passed)
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM)
+        return self.call_llm_json(prompt, system=self.SYSTEM)

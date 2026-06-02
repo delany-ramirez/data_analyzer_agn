@@ -96,7 +96,6 @@ class DataCleaningAgent(BaseAgent):
                                f"Cap at 1st/99th percentile: {capped_cols}",
                                len(df), len(df), capped_cols)
 
-            # 5 — Ask Claude for any additional cleaning recommendations
             recommendations = self._get_cleaning_plan(df, quality_report)
 
             # Save cleaned data
@@ -113,7 +112,7 @@ class DataCleaningAgent(BaseAgent):
                 "rows_cleaned": len(df),
                 "rows_dropped": rows_0 - len(df),
                 "lineage_steps": lineage.lineage,
-                "claude_recommendations": recommendations,
+                "llm_recommendations": recommendations,
             }
             self.save_json(result, "cleaning_report.json")
             self._finish()
@@ -127,8 +126,8 @@ class DataCleaningAgent(BaseAgent):
 
 Quality report summary:
 - quality_score: {quality_report.get('quality_score', 'N/A')}
-- critical_issues: {quality_report.get('claude_summary', {}).get('critical_issues', [])}
-- warnings: {quality_report.get('claude_summary', {}).get('warnings', [])}
+- critical_issues: {quality_report.get('llm_summary', {}).get('critical_issues', [])}
+- warnings: {quality_report.get('llm_summary', {}).get('warnings', [])}
 
 Current dataset shape: {df.shape[0]:,} rows × {df.shape[1]} columns
 Columns: {list(df.columns[:20])}
@@ -137,5 +136,5 @@ List any ADDITIONAL cleaning steps that should be applied (beyond standard dedup
 Return a JSON array of strings, each describing one recommended action.
 If none needed, return an empty array [].
 """
-        result = self.call_claude_json(prompt)
+        result = self.call_llm_json(prompt)
         return result if isinstance(result, list) else []

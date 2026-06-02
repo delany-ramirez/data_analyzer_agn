@@ -76,8 +76,7 @@ class EDAAgent(BaseAgent):
             # 4 — Missing values
             plot_missing_values(df, save_path=str(plots_dir / "missing_values.png"))
 
-            # 5 — Claude EDA interpretation
-            self.logger.info("Requesting Claude EDA analysis...")
+            self.logger.info("Requesting LLM EDA analysis...")
             eda_report = self._analyse(df, profile, target_col)
 
             result = {
@@ -130,7 +129,7 @@ Produce a JSON with:
 - business_hypotheses: list of 3 testable hypotheses
 - recommended_next_steps: list of 3-5 actions
 """
-        return self.call_claude_json(prompt, system=self.SYSTEM, max_tokens=3000)
+        return self.call_llm_json(prompt, system=self.SYSTEM, max_tokens=3000)
 
     @staticmethod
     def _top_numeric_stats(df: pd.DataFrame, cols: list[str]) -> str:

@@ -1,10 +1,11 @@
-import anthropic
 import json
 import logging
 import sys
 from abc import ABC, abstractmethod
 from datetime import datetime
 from pathlib import Path
+
+from .llm_client import LLMClient
 
 logging.basicConfig(
     level=logging.INFO,
@@ -16,9 +17,16 @@ logging.basicConfig(
 class BaseAgent(ABC):
     """Abstract base for all pipeline agents."""
 
-    def __init__(self, model: str = "claude-sonnet-4-6", output_dir: str = "outputs/"):
-        self.client = anthropic.Anthropic()
-        self.model = model
+    def __init__(
+        self,
+        llm_client: LLMClient | None = None,
+        model: str = "claude-sonnet-4-6",
+        output_dir: str = "outputs/",
+    ):
+        if llm_client is None:
+            from .providers.anthropic_client import AnthropicClient
+            llm_client = AnthropicClient(model=model)
+        self.client = llm_client
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.logger = logging.getLogger(self.__class__.__name__)
@@ -29,33 +37,24 @@ class BaseAgent(ABC):
     def run(self, **kwargs) -> dict:
         pass
 
-    # ── Claude helpers ──────────────────────────────────────────────
+    # ── LLM helpers ──────────────────────────────────────────────
 
-    def call_claude(
+    def call_llm(
         self,
         prompt: str,
         system: str | None = None,
         max_tokens: int = 4096,
     ) -> str:
-        kwargs: dict = {
-            "model": self.model,
-            "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": prompt}],
-        }
-        if system:
-            kwargs["system"] = system
-        response = self.client.messages.create(**kwargs)
-        return response.content[0].text
+        return self.client.complete(prompt, system=system, max_tokens=max_tokens)
 
-    def call_claude_json(
+    def call_llm_json(
         self,
         prompt: str,
         system: str | None = None,
         max_tokens: int = 4096,
     ) -> dict | list:
-        """Call Claude and parse the response as JSON."""
-        raw = self.call_claude(prompt, system=system, max_tokens=max_tokens)
-        # Strip markdown code fences if present
+        """Call the LLM and parse the response as JSON."""
+        raw = self.call_llm(prompt, system=system, max_tokens=max_tokens)
         text = raw.strip()
         if text.startswith("```"):
             text = text.split("\n", 1)[-1]
@@ -63,7 +62,7 @@ class BaseAgent(ABC):
         try:
             return json.loads(text)
         except json.JSONDecodeError:
-            self.logger.warning("Claude response was not valid JSON — returning raw text")
+            self.logger.warning("LLM response was not valid JSON — returning raw text")
             return {"raw_response": raw}
 
     # ── I/O helpers ─────────────────────────────────────────────────
